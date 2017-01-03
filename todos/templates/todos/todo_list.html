@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Family Todo List</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Family Todo List</h1>
+        <span>
+            Welcome, {{ user.username }}!
+            <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-secondary ms-2">Logout</a>
+        </span>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Your Todos</h2>
+        <div>
+            <a href="{% url 'recurring_todo_list' %}" class="btn btn-info">Manage Recurring Todos</a>
+            <a href="{% url 'todo_create' %}" class="btn btn-primary ms-2">Add New Todo</a>
+        </div>
+    </div>
+
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Status</th>
+                <th>Title</th>
+                <th>Assigned To</th>
+                <th>Due Date</th>
+                <th>Priority</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for todo in todos %}
+            <tr class="align-middle {% if todo.completed %}text-muted{% endif %}">
+                <td>{% if todo.completed %}<span class="badge bg-success">Done</span>{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}</td>
+                <td>
+                    <strong {% if todo.completed %}style="text-decoration: line-through;"{% endif %}>{{ todo.title }}</strong>
+                    <p class="small mb-0">{{ todo.description }}</p>
+                </td>
+                <td>
+                    {% for assignee in todo.assignees.all %}
+                        <span class="badge bg-info text-dark">{{ assignee.username }}</span>
+                    {% empty %}
+                        <span class="text-muted">Unassigned</span>
+                    {% endfor %}
+                </td>
+                <td>{{ todo.due_date|default:"N/A" }}</td>
+                <td>{{ todo.priority }}</td>
+                <td>
+                    <form method="post" action="{% url 'complete_todo' todo.id %}" class="d-inline">
+                        {% csrf_token %}
+                        {% if todo.completed %}
+                            <button type="submit" class="btn btn-sm btn-secondary">Mark as Pending</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-sm btn-success">Mark as Complete</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center">No todos yet! Add one above.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
